@@ -1,16 +1,14 @@
-## Hi there 👋
+# Màu Mặc May Mắn PRO
 
-<!--
-**maumacmaymanpro/maumacmaymanpro** is a ✨ _special_ ✨ repository because its `README.md` (this file) appears on your GitHub profile.
+Web/PWA tĩnh, deploy tự động bằng Netlify + GitHub.
 
-Here are some ideas to get you started:
+## Cách auto deploy
 
-- 🔭 I’m currently working on ...
-- 🌱 I’m currently learning ...
-- 👯 I’m looking to collaborate on ...
-- 🤔 I’m looking for help with ...
-- 💬 Ask me about ...
-- 📫 How to reach me: ...
-- 😄 Pronouns: ...
-- ⚡ Fun fact: ...
--->
+1. Tạo repo mới trên GitHub.
+2. Upload toàn bộ file trong thư mục này lên repo.
+3. Vào Netlify > Add new site > Import an existing project.
+4. Chọn GitHub repo vừa tạo.
+5. Build command để trống, Publish directory là `.`.
+6. Deploy.
+
+Từ lần sau, chỉ cần sửa file trên GitHub hoặc upload bản mới vào repo, Netlify sẽ tự deploy lại.

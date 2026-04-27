@@ -1,0 +1,499 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Màu Mặc May Mắn PRO</title>
+  <meta name="theme-color" content="#0f172a" />
+  <meta name="description" content="Ứng dụng tra màu mặc may mắn theo ngày âm và 12 con giáp." />
+  <link rel="manifest" href="manifest.json" />
+  <link rel="apple-touch-icon" href="icon-192.png" />
+  <style>
+    * { box-sizing: border-box; }
+    :root {
+      --bg1:#020617;
+      --bg2:#0f172a;
+      --gold:#facc15;
+      --gold2:#fde68a;
+      --jade:#22c55e;
+      --water:#38bdf8;
+      --fire:#ef4444;
+      --muted:#cbd5e1;
+      --card:rgba(15,23,42,.78);
+      --border:rgba(250,204,21,.22);
+    }
+    body {
+      margin: 0;
+      font-family: Inter, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background:
+        radial-gradient(circle at 0% 0%, rgba(250,204,21,.24), transparent 30%),
+        radial-gradient(circle at 100% 0%, rgba(34,197,94,.16), transparent 28%),
+        radial-gradient(circle at 50% 100%, rgba(56,189,248,.14), transparent 26%),
+        linear-gradient(135deg, var(--bg1), var(--bg2) 55%, #1c1917);
+      color: #f8fafc;
+      min-height: 100vh;
+    }
+    .app { max-width: 1320px; margin: 0 auto; padding: 20px; }
+    .header {
+      display: flex; justify-content: space-between; align-items: center; gap: 16px;
+      margin-bottom: 18px;
+    }
+    .brand { display:flex; align-items:center; gap:12px; }
+    .logo {
+      width: 54px; height: 54px; border-radius: 18px;
+      background: conic-gradient(from 160deg, #facc15, #22c55e, #38bdf8, #ef4444, #facc15);
+      display:grid; place-items:center; box-shadow:0 12px 35px rgba(250,204,21,.25);
+      color:#020617; font-size:28px; font-weight:900;
+    }
+    h1 { margin:0; font-size: clamp(26px, 4vw, 42px); letter-spacing:-.04em; color:var(--gold); }
+    .subtitle { margin:6px 0 0; color:var(--muted); line-height:1.55; }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 26px;
+      padding: 22px;
+      box-shadow: 0 18px 55px rgba(0,0,0,.34);
+      backdrop-filter: blur(14px);
+    }
+    .hero {
+      display:grid;
+      grid-template-columns: 1.15fr .85fr;
+      gap:18px;
+      margin-bottom:18px;
+    }
+    .controls {
+      display:grid;
+      grid-template-columns: repeat(5, minmax(0,1fr));
+      gap:12px;
+      margin-top:18px;
+    }
+    .mini-note { color:var(--muted); font-size:13px; line-height:1.5; margin:14px 0 0; }
+    .best-box { border:1px solid rgba(250,204,21,.35); border-radius:20px; padding:14px; background:linear-gradient(135deg, rgba(250,204,21,.14), rgba(255,255,255,.06)); }
+    .best-title { color:var(--gold2); font-weight:900; margin-bottom:8px; }
+    .empty { text-align:center; padding:34px; color:var(--muted); grid-column:1/-1; }
+    label { display:block; color:var(--muted); font-size:14px; margin-bottom:8px; }
+    select, input {
+      width:100%; border:1px solid rgba(250,204,21,.35);
+      background:rgba(255,255,255,.96); color:#0f172a;
+      border-radius:16px; padding:13px 14px; font-size:15px; outline:none;
+    }
+    select:focus, input:focus { border-color:var(--gold); box-shadow:0 0 0 4px rgba(250,204,21,.18); }
+    .actions { display:flex; gap:10px; flex-wrap:wrap; margin-top:16px; }
+    button {
+      border:0; border-radius:999px; padding:11px 16px;
+      background:var(--gold); color:#111827; font-weight:900; cursor:pointer;
+    }
+    button.secondary { background:rgba(255,255,255,.14); color:#fff; border:1px solid rgba(255,255,255,.18); }
+    button:hover { transform: translateY(-1px); }
+    .summary { display:grid; gap:12px; }
+    .chips { display:flex; flex-wrap:wrap; gap:8px; }
+    .chip, .badge {
+      display:inline-flex; align-items:center; gap:7px; border-radius:999px;
+      padding:8px 12px; line-height:1; font-size:14px;
+    }
+    .chip { background:rgba(255,255,255,.96); color:#0f172a; border:1px solid rgba(250,204,21,.25); font-weight:700; }
+    .chip.gold { background:var(--gold); color:#111827; border-color:var(--gold); font-weight:900; }
+    .badge { font-weight:900; white-space:nowrap; }
+    .green { background:#dcfce7; color:#166534; }
+    .blue { background:#dbeafe; color:#1d4ed8; }
+    .amber { background:#fef3c7; color:#92400e; }
+    .rose { background:#ffe4e6; color:#be123c; }
+    .purple { background:#f3e8ff; color:#7e22ce; }
+    .gray { background:#e2e8f0; color:#334155; }
+    .quick { display:grid; grid-template-columns:145px 1fr; gap:10px; color:var(--muted); line-height:1.55; }
+    .quick strong { color:var(--gold2); }
+    .grid { display:grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap:16px; }
+    .person { display:flex; flex-direction:column; gap:14px; }
+    .person-top { display:flex; justify-content:space-between; gap:10px; align-items:flex-start; }
+    h2 { margin:0 0 12px; color:var(--gold2); }
+    h3 { margin:0 0 4px; font-size:22px; }
+    .muted { color:var(--muted); }
+    .ranks { display:grid; gap:10px; }
+    .rank {
+      border:1px solid rgba(255,255,255,.14);
+      border-radius:18px; padding:13px;
+    }
+    .rank-1 { background:rgba(250,204,21,.14); border-color:rgba(250,204,21,.45); }
+    .rank-2 { background:rgba(34,197,94,.12); border-color:rgba(34,197,94,.38); }
+    .rank-3 { background:rgba(56,189,248,.12); border-color:rgba(56,189,248,.38); }
+    .rank-4 { background:rgba(168,85,247,.12); border-color:rgba(168,85,247,.38); }
+    .rank-title { display:flex; align-items:center; gap:8px; font-weight:900; margin-bottom:8px; }
+    .rank-num { width:25px; height:25px; border-radius:50%; display:grid; place-items:center; background:var(--gold); color:#111827; font-size:12px; }
+    .color-dot { width:12px; height:12px; border-radius:50%; border:1px solid rgba(15,23,42,.25); display:inline-block; }
+    .explain { color:#dbeafe; font-size:13px; line-height:1.55; margin-top:8px; }
+    .reason {
+      background:rgba(255,255,255,.08); border:1px solid rgba(255,255,255,.1);
+      color:#dbeafe; border-radius:16px; padding:13px; line-height:1.6;
+    }
+    .install-tip {
+      margin-top: 16px;
+      border: 1px dashed rgba(250,204,21,.4);
+      border-radius: 18px;
+      padding: 13px;
+      color: var(--muted);
+      line-height: 1.6;
+      background: rgba(250,204,21,.07);
+    }
+    .hidden { display:none !important; }
+    @media (max-width: 1100px) {
+      .hero, .controls, .grid { grid-template-columns:1fr; }
+      .header { align-items:flex-start; flex-direction:column; }
+      .quick { grid-template-columns:1fr; }
+      .app { padding:14px; }
+    }
+    @media print {
+      body { background:#fff; color:#111827; }
+      .controls,.actions,.install-tip { display:none!important; }
+      .card { background:#fff; color:#111827; border:1px solid #ddd; box-shadow:none; break-inside:avoid; }
+      h1,h2,h3,.muted,.quick,.quick strong,.rank-title,.explain,.reason { color:#111827; }
+      .grid { grid-template-columns:repeat(2,1fr); }
+    }
+  </style>
+</head>
+<body>
+  <main class="app">
+    <header class="header">
+      <div class="brand">
+        <div class="logo">✦</div>
+        <div>
+          <h1>Màu Mặc May Mắn PRO</h1>
+          <p class="subtitle">Tra màu theo ngày âm, 12 con giáp và nguyên tắc mới: Chính mình → Sinh mình/Bắc cầu → Chính ngày khi có xung khắc.</p>
+        </div>
+      </div>
+      <button id="installBtn" class="secondary hidden">Cài app</button>
+    </header>
+
+    <section class="hero">
+      <div class="card">
+        <h2>Chọn ngày tra cứu</h2>
+        <div class="controls">
+          <div>
+            <label>Chế độ</label>
+            <select id="mode">
+              <option value="solar">Nhập ngày dương lịch</option>
+              <option value="manual">Chọn ngày 1–12 thủ công</option>
+            </select>
+          </div>
+          <div id="solarBox">
+            <label>Ngày dương lịch</label>
+            <input id="solarDate" type="date" />
+          </div>
+          <div id="manualBox" class="hidden">
+            <label>Ngày tính</label>
+            <select id="manualDay"></select>
+          </div>
+          <div>
+            <label>Lọc theo con giáp / màu</label>
+            <input id="search" placeholder="Ví dụ: Tý, Thuỷ, Đen..." />
+          </div>
+          <div>
+            <label>Xem nhanh tuổi</label>
+            <select id="zodiacFilter"><option value="">Tất cả 12 con giáp</option></select>
+          </div>
+          <div>
+            <label>Giao diện</label>
+            <select id="theme">
+              <option value="luxury">Kim Thuỷ Tài Lộc</option>
+              <option value="wood">Mộc Sinh Hoả</option>
+              <option value="earth">Thổ Vượng</option>
+            </select>
+          </div>
+        </div>
+        <div class="actions">
+          <button id="todayBtn">Về hôm nay</button>
+          <button class="secondary" onclick="window.print()">In / lưu PDF</button>
+          <button class="secondary" id="copyBtn">Copy kết quả ngày</button>
+          <button class="secondary" id="shareBtn">Chia sẻ</button>
+          <button class="secondary" id="resetBtn">Xoá lọc</button>
+        </div>
+        
+      </div>
+
+      <div class="card summary">
+        <h2>Kết quả ngày đang xem</h2>
+        <div class="chips" id="dayChips"></div>
+        <div>
+          <label>Màu gốc của ngày</label>
+          <div class="chips" id="dayColors"></div>
+        </div>
+        <div class="quick"><strong>Chuyển đổi</strong><span id="lunarText"></span></div>
+        <div class="best-box">
+          <div class="best-title">Gợi ý nhanh</div>
+          <div id="bestText" class="muted"></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="grid" id="resultGrid"></section>
+  </main>
+
+<script>
+const SINH = {"Kim":"Thuỷ","Thuỷ":"Mộc","Mộc":"Hoả","Hoả":"Thổ","Thổ":"Kim"};
+const KHAC = {"Kim":"Mộc","Mộc":"Thổ","Thổ":"Thuỷ","Thuỷ":"Hoả","Hoả":"Kim"};
+const DAY_DATA = [
+  { day:1,label:"Mùng 1",zodiac:"Tý",element:"Thuỷ",colors:["Xanh dương nhạt"] },
+  { day:2,label:"Mùng 2",zodiac:"Sửu",element:"Thuỷ",colors:["Xanh lam"] },
+  { day:3,label:"Mùng 3",zodiac:"Dần",element:"Thổ",colors:["Trắng"] },
+  { day:4,label:"Mùng 4",zodiac:"Mão",element:"Mộc",colors:["Tím","Xanh lá"] },
+  { day:5,label:"Mùng 5",zodiac:"Thìn",element:"Mộc",colors:["Xanh lá","Tím"] },
+  { day:6,label:"Mùng 6",zodiac:"Tỵ",element:"Hoả",colors:["Đỏ","Hồng"] },
+  { day:7,label:"Mùng 7",zodiac:"Ngọ",element:"Hoả",colors:["Đỏ sậm","Hồng"] },
+  { day:8,label:"Mùng 8",zodiac:"Mùi",element:"Thổ",colors:["Vàng nhạt"] },
+  { day:9,label:"Mùng 9",zodiac:"Thân",element:"Thổ",colors:["Vàng sậm"] },
+  { day:10,label:"Mùng 10",zodiac:"Dậu",element:"Kim",colors:["Đen nhạt"] },
+  { day:11,label:"Ngày 11",zodiac:"Tuất",element:"Kim",colors:["Đen đậm"] },
+  { day:12,label:"Ngày 12",zodiac:"Hợi",element:"Thuỷ",colors:["Hoa văn","Nâu"] }
+];
+const SELF_DATA = {"Tý":DAY_DATA[0],"Sửu":DAY_DATA[1],"Dần":DAY_DATA[2],"Mão":DAY_DATA[3],"Thìn":DAY_DATA[4],"Tỵ":DAY_DATA[5],"Ngọ":DAY_DATA[6],"Mùi":DAY_DATA[7],"Thân":DAY_DATA[8],"Dậu":DAY_DATA[9],"Tuất":DAY_DATA[10],"Hợi":DAY_DATA[11]};
+const ZODIACS = Object.keys(SELF_DATA);
+const COLOR_STYLE = {"Xanh dương nhạt":"#7dd3fc","Xanh lam":"#1d4ed8","Trắng":"#ffffff","Tím":"#9333ea","Xanh lá":"#16a34a","Đỏ":"#ef4444","Hồng":"#ec4899","Đỏ sậm":"#991b1b","Vàng nhạt":"#fde68a","Vàng sậm":"#d97706","Đen nhạt":"#6b7280","Đen đậm":"#020617","Hoa văn":"#67e8f9","Nâu":"#92400e"};
+
+function unique(arr){ return [...new Set(arr.filter(Boolean))]; }
+function elementThatGenerates(target){ return Object.keys(SINH).find(el => SINH[el] === target); }
+function colorsByElement(el){ return unique(Object.values(SELF_DATA).filter(x=>x.element===el).flatMap(x=>x.colors)); }
+function isConflict(selfEl, dayEl){ return KHAC[selfEl] === dayEl || KHAC[dayEl] === selfEl; }
+function bridgeElements(dayEl, selfEl){
+  const protect = Object.keys(SINH).find(x => SINH[dayEl] === x && SINH[x] === selfEl);
+  const harmonize = Object.keys(SINH).find(x => SINH[selfEl] === x && SINH[x] === dayEl);
+  return unique([protect, harmonize]);
+}
+function normalizeLunarDay(day){ return ((day - 1) % 12) + 1; }
+function pad(n){ return String(n).padStart(2,"0"); }
+function todayValue(){ const d = new Date(); return `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`; }
+
+function INT(d){return Math.floor(d);}
+function jdFromDate(dd,mm,yy){const a=INT((14-mm)/12),y=yy+4800-a,m=mm+12*a-3;let jd=dd+INT((153*m+2)/5)+365*y+INT(y/4)-INT(y/100)+INT(y/400)-32045;if(jd<2299161)jd=dd+INT((153*m+2)/5)+365*y+INT(y/4)-32083;return jd;}
+function NewMoon(k){const T=k/1236.85,T2=T*T,T3=T2*T,dr=Math.PI/180;let Jd1=2415020.75933+29.53058868*k+0.0001178*T2-0.000000155*T3;Jd1+=0.00033*Math.sin((166.56+132.87*T-0.009173*T2)*dr);const M=359.2242+29.10535608*k-0.0000333*T2-0.00000347*T3,Mpr=306.0253+385.81691806*k+0.0107306*T2+0.00001236*T3,F=21.2964+390.67050646*k-0.0016528*T2-0.00000239*T3;let C1=(0.1734-0.000393*T)*Math.sin(M*dr)+0.0021*Math.sin(2*dr*M);C1-=0.4068*Math.sin(Mpr*dr)+0.0161*Math.sin(2*dr*Mpr);C1-=0.0004*Math.sin(3*dr*Mpr);C1+=0.0104*Math.sin(2*dr*F)-0.0051*Math.sin((M+Mpr)*dr);C1-=0.0074*Math.sin((M-Mpr)*dr)+0.0004*Math.sin((2*F+M)*dr);C1-=0.0004*Math.sin((2*F-M)*dr)-0.0006*Math.sin((2*F+Mpr)*dr);C1+=0.0010*Math.sin((2*F-Mpr)*dr)+0.0005*Math.sin((2*Mpr+M)*dr);let deltat=T<-11?0.001+0.000839*T+0.0002261*T2-0.00000845*T3-0.000000081*T*T3:-0.000278+0.000265*T+0.000262*T2;return Jd1+C1-deltat;}
+function SunLongitude(jdn){const T=(jdn-2451545.0)/36525,T2=T*T,dr=Math.PI/180,M=357.52910+35999.05030*T-0.0001559*T2-0.00000048*T*T2,L0=280.46645+36000.76983*T+0.0003032*T2;let DL=(1.914600-0.004817*T-0.000014*T2)*Math.sin(dr*M);DL+=(0.019993-0.000101*T)*Math.sin(dr*2*M)+0.000290*Math.sin(dr*3*M);let L=(L0+DL)*dr;L=L-Math.PI*2*INT(L/(Math.PI*2));return L;}
+function getSunLongitude(dayNumber,timeZone){return INT(SunLongitude(dayNumber-0.5-timeZone/24)/Math.PI*6);}
+function getNewMoonDay(k,timeZone){return INT(NewMoon(k)+0.5+timeZone/24);}
+function getLunarMonth11(yy,timeZone){const off=jdFromDate(31,12,yy)-2415021,k=INT(off/29.530588853);let nm=getNewMoonDay(k,timeZone);if(getSunLongitude(nm,timeZone)>=9)nm=getNewMoonDay(k-1,timeZone);return nm;}
+function getLeapMonthOffset(a11,timeZone){const k=INT((a11-2415021.076998695)/29.530588853+0.5);let last=0,i=1,arc=getSunLongitude(getNewMoonDay(k+i,timeZone),timeZone);do{last=arc;i++;arc=getSunLongitude(getNewMoonDay(k+i,timeZone),timeZone);}while(arc!==last&&i<14);return i-1;}
+function convertSolar2Lunar(dd,mm,yy,timeZone=7){const dayNumber=jdFromDate(dd,mm,yy),k=INT((dayNumber-2415021.076998695)/29.530588853);let monthStart=getNewMoonDay(k+1,timeZone);if(monthStart>dayNumber)monthStart=getNewMoonDay(k,timeZone);let a11=getLunarMonth11(yy,timeZone),b11=a11,lunarYear;if(a11>=monthStart){lunarYear=yy;a11=getLunarMonth11(yy-1,timeZone);}else{lunarYear=yy+1;b11=getLunarMonth11(yy+1,timeZone);}const lunarDay=dayNumber-monthStart+1,diff=INT((monthStart-a11)/29);let lunarLeap=0,lunarMonth=diff+11;if(b11-a11>365){const leapMonthDiff=getLeapMonthOffset(a11,timeZone);if(diff>=leapMonthDiff){lunarMonth=diff+10;if(diff===leapMonthDiff)lunarLeap=1;}}if(lunarMonth>12)lunarMonth-=12;if(lunarMonth>=11&&diff<4)lunarYear-=1;return {lunarDay,lunarMonth,lunarYear,lunarLeap};}
+function parseDate(s){ if(!s) return null; const [y,m,d]=s.split("-").map(Number); if(!y||!m||!d) return null; return {year:y,month:m,day:d}; }
+
+function relationLabel(selfEl, dayEl){
+  if(selfEl===dayEl) return "Đồng hành";
+  if(SINH[selfEl]===dayEl) return "Mình sinh ngày";
+  if(SINH[dayEl]===selfEl) return "Ngày sinh mình";
+  if(KHAC[selfEl]===dayEl) return "Mình khắc ngày";
+  if(KHAC[dayEl]===selfEl) return "Ngày khắc mình";
+  return "Trung tính";
+}
+function badgeClass(label){ return { "Ngày sinh mình":"green", "Mình sinh ngày":"blue", "Mình khắc ngày":"amber", "Ngày khắc mình":"rose", "Đồng hành":"purple" }[label] || "gray"; }
+function colorChip(c){ return `<span class="chip"><span class="color-dot" style="background:${COLOR_STYLE[c]||"#e2e8f0"}"></span>${c}</span>`; }
+
+function evaluate(zodiac, dayInfo){
+  const self = SELF_DATA[zodiac];
+  const selfEl = self.element;
+  const dayEl = dayInfo.element;
+  const relation = relationLabel(selfEl, dayEl);
+  const eSinhNgay = elementThatGenerates(dayEl);
+  const eSinhMinh = elementThatGenerates(selfEl);
+  const conflict = isConflict(selfEl, dayEl);
+
+  const used = [];
+  const takeColors = (colors) => {
+    const picked = unique(colors).filter(c => !used.includes(c));
+    used.push(...picked);
+    return picked;
+  };
+
+  const r1 = takeColors(self.colors);
+  let ranks;
+
+  if(conflict){
+    const bridges = bridgeElements(dayEl, selfEl);
+    const supportElements = unique([eSinhMinh, ...bridges]);
+    const r2 = takeColors(supportElements.flatMap(colorsByElement));
+    const r3 = takeColors(dayInfo.colors);
+    ranks = [
+      {level:1,title:"Ưu tiên 1 - Chính mình",colors:r1,explain:`Có xung khắc (${relation}), nên bảo vệ bản mệnh trước. Tuổi ${zodiac} thuộc hành ${selfEl}.`},
+      {level:2,title:"Ưu tiên 2 - Sinh mình / Bắc cầu",colors:r2,explain:`Dùng hành ${supportElements.join(" hoặc ")} để trợ ${selfEl}${bridges.length ? ` và làm cầu hoá giải giữa ${dayEl} với ${selfEl}` : ""}.`},
+      {level:3,title:"Ưu tiên 3 - Chính ngày",colors:r3,explain:`Sau khi đã trợ bản mệnh, mới phối thêm màu của ngày ${dayInfo.label} thuộc hành ${dayEl}.`}
+    ];
+  } else {
+    const r2 = takeColors(dayInfo.colors);
+    const r3 = takeColors(colorsByElement(eSinhNgay));
+    const r4 = takeColors(colorsByElement(eSinhMinh));
+    ranks = [
+      {level:1,title:"Ưu tiên 1 - Chính mình",colors:r1,explain:`Tuổi ${zodiac} thuộc hành ${selfEl}, chọn màu bản mệnh trước.`},
+      {level:2,title:"Ưu tiên 2 - Chính ngày",colors:r2,explain:`Không có xung khắc mạnh, có thể phối màu của ngày ${dayInfo.label} thuộc hành ${dayEl}.`},
+      {level:3,title:"Ưu tiên 3 - Sinh cho ngày",colors:r3,explain:`${eSinhNgay} sinh ${dayEl}, chọn màu hành ${eSinhNgay} để sinh cho ngày.`},
+      {level:4,title:"Ưu tiên 4 - Sinh cho mình",colors:r4,explain:`${eSinhMinh} sinh ${selfEl}, chọn màu hành ${eSinhMinh} để trợ bản mệnh.`}
+    ];
+  }
+
+  return { zodiac, selfEl, relation, ranks };
+}
+const els = {
+  mode:document.getElementById("mode"),
+  solarBox:document.getElementById("solarBox"),
+  manualBox:document.getElementById("manualBox"),
+  solarDate:document.getElementById("solarDate"),
+  manualDay:document.getElementById("manualDay"),
+  search:document.getElementById("search"),
+  zodiacFilter:document.getElementById("zodiacFilter"),
+  theme:document.getElementById("theme"),
+  dayChips:document.getElementById("dayChips"),
+  dayColors:document.getElementById("dayColors"),
+  lunarText:document.getElementById("lunarText"),
+  bestText:document.getElementById("bestText"),
+  resultGrid:document.getElementById("resultGrid"),
+  todayBtn:document.getElementById("todayBtn"),
+  copyBtn:document.getElementById("copyBtn"),
+  shareBtn:document.getElementById("shareBtn"),
+  resetBtn:document.getElementById("resetBtn")
+};
+
+DAY_DATA.forEach(d => {
+  const opt = document.createElement("option");
+  opt.value = d.day;
+  opt.textContent = `${d.label} · ${d.zodiac} · ${d.element}`;
+  els.manualDay.appendChild(opt);
+});
+ZODIACS.forEach(z => {
+  const opt = document.createElement("option");
+  opt.value = z;
+  opt.textContent = `${z} · ${SELF_DATA[z].element}`;
+  els.zodiacFilter.appendChild(opt);
+});
+const STORE_KEY = "mau-mac-pro-v3";
+function loadPrefs(){
+  try {
+    const data = JSON.parse(localStorage.getItem(STORE_KEY) || "{}");
+    if(data.mode) els.mode.value = data.mode;
+    if(data.solarDate) els.solarDate.value = data.solarDate;
+    if(data.manualDay) els.manualDay.value = data.manualDay;
+    if(data.search) els.search.value = data.search;
+    if(data.zodiacFilter) els.zodiacFilter.value = data.zodiacFilter;
+    if(data.theme) els.theme.value = data.theme;
+  } catch(e) {}
+}
+function savePrefs(){
+  try { localStorage.setItem(STORE_KEY, JSON.stringify({mode:els.mode.value,solarDate:els.solarDate.value,manualDay:els.manualDay.value,search:els.search.value,zodiacFilter:els.zodiacFilter.value,theme:els.theme.value})); } catch(e) {}
+}
+els.solarDate.value = todayValue();
+loadPrefs();
+
+function applyTheme(){
+  const t = els.theme.value;
+  if(t==="wood"){
+    document.documentElement.style.setProperty("--gold","#86efac");
+    document.documentElement.style.setProperty("--gold2","#bbf7d0");
+  } else if(t==="earth"){
+    document.documentElement.style.setProperty("--gold","#f59e0b");
+    document.documentElement.style.setProperty("--gold2","#fde68a");
+  } else {
+    document.documentElement.style.setProperty("--gold","#facc15");
+    document.documentElement.style.setProperty("--gold2","#fde68a");
+  }
+}
+
+function render(){
+  applyTheme();
+  const isSolar = els.mode.value === "solar";
+  els.solarBox.classList.toggle("hidden", !isSolar);
+  els.manualBox.classList.toggle("hidden", isSolar);
+
+  let lunar = null, calcDay = Number(els.manualDay.value || 1), lunarText = "Đang dùng chế độ chọn ngày thủ công.";
+  if(isSolar){
+    const p = parseDate(els.solarDate.value);
+    if(p){
+      lunar = convertSolar2Lunar(p.day,p.month,p.year,7);
+      calcDay = normalizeLunarDay(lunar.lunarDay);
+      lunarText = `Ngày dương ${pad(p.day)}/${pad(p.month)}/${p.year} → âm lịch ${lunar.lunarDay}/${lunar.lunarMonth}/${lunar.lunarYear}${lunar.lunarLeap ? " nhuận" : ""}.`;
+    }
+  }
+
+  const dayInfo = DAY_DATA.find(d=>d.day===calcDay) || DAY_DATA[0];
+  els.dayChips.innerHTML = `
+    <span class="chip gold">Ngày tính: ${dayInfo.day}</span>
+    <span class="chip">${dayInfo.label}</span>
+    <span class="chip">Con giáp ngày: ${dayInfo.zodiac}</span>
+    <span class="chip">Hành ngày: ${dayInfo.element}</span>
+  `;
+  els.dayColors.innerHTML = dayInfo.colors.map(colorChip).join("");
+  els.lunarText.textContent = lunarText;
+
+  const q = els.search.value.trim().toLowerCase();
+  const selectedZodiac = els.zodiacFilter.value;
+  const allEvaluated = ZODIACS.map(z=>evaluate(z,dayInfo));
+  const primary = selectedZodiac ? allEvaluated.find(x=>x.zodiac===selectedZodiac) : allEvaluated[0];
+  els.bestText.innerHTML = primary ? `Tuổi <strong>${primary.zodiac}</strong>: ưu tiên ${primary.ranks[0].colors.map(colorChip).join(" ")}; ${isConflict(primary.selfEl, dayInfo.element) ? "nếu có khắc thì dùng nhóm Sinh mình/Bắc cầu trước màu ngày" : "có thể phối thêm màu ngày"}. Quan hệ hôm nay: <strong>${primary.relation}</strong>.` : "Chọn một con giáp để xem gợi ý nhanh.";
+  const data = allEvaluated.filter(item => {
+    if(selectedZodiac && item.zodiac !== selectedZodiac) return false;
+    if(!q) return true;
+    const colors = item.ranks.flatMap(r=>r.colors).join(" ");
+    return [item.zodiac,item.selfEl,item.relation,colors].join(" ").toLowerCase().includes(q);
+  });
+  if(!data.length){ els.resultGrid.innerHTML = `<div class="card empty">Không tìm thấy kết quả phù hợp. Hãy thử xoá lọc hoặc nhập từ khoá khác.</div>`; savePrefs(); return; }
+
+  els.resultGrid.innerHTML = data.map(item => `
+    <article class="card person">
+      <div class="person-top">
+        <div>
+          <h3>${item.zodiac}</h3>
+          <div class="muted">Bản mệnh: ${item.selfEl}</div>
+        </div>
+        <span class="badge ${badgeClass(item.relation)}">${item.relation}</span>
+      </div>
+      <div class="ranks">
+        ${item.ranks.map(r => `
+          <div class="rank rank-${r.level}">
+            <div class="rank-title"><span class="rank-num">${r.level}</span>${r.title}</div>
+            <div class="chips">${r.colors.length ? r.colors.map(colorChip).join("") : '<span class="muted">Không có màu bổ sung</span>'}</div>
+            <div class="explain">${r.explain}</div>
+          </div>
+        `).join("")}
+      </div>
+    </article>
+  `).join("");
+  savePrefs();
+}
+
+els.mode.addEventListener("change", render);
+els.solarDate.addEventListener("change", render);
+els.manualDay.addEventListener("change", render);
+els.search.addEventListener("input", render);
+els.zodiacFilter.addEventListener("change", render);
+els.theme.addEventListener("change", render);
+els.todayBtn.addEventListener("click", () => { els.mode.value="solar"; els.solarDate.value=todayValue(); render(); });
+els.resetBtn.addEventListener("click", () => { els.search.value=""; els.zodiacFilter.value=""; render(); });
+function currentShareText(){
+  const chips = [...document.querySelectorAll("#dayChips .chip")].map(x=>x.textContent).join(" · ");
+  const best = els.bestText.innerText.replace(/\s+/g," ").trim();
+  return `${document.title}\n${chips}\n${best}`;
+}
+els.copyBtn.addEventListener("click", async () => {
+  const text = currentShareText() + "\n\n" + document.body.innerText.slice(0, 3500);
+  try { await navigator.clipboard.writeText(text); alert("Đã copy kết quả."); }
+  catch(e){ alert("Trình duyệt không cho copy tự động."); }
+});
+els.shareBtn.addEventListener("click", async () => {
+  const text = currentShareText();
+  if(navigator.share){ try { await navigator.share({title: document.title, text, url: location.href}); } catch(e) {} }
+  else { try { await navigator.clipboard.writeText(text); alert("Thiết bị chưa hỗ trợ chia sẻ, đã copy nội dung."); } catch(e){ alert("Thiết bị chưa hỗ trợ chia sẻ tự động."); } }
+});
+
+let deferredPrompt = null;
+window.addEventListener("beforeinstallprompt", (e) => {
+  e.preventDefault();
+  deferredPrompt = e;
+  document.getElementById("installBtn").classList.remove("hidden");
+});
+document.getElementById("installBtn").addEventListener("click", async () => {
+  if(!deferredPrompt) return;
+  deferredPrompt.prompt();
+  await deferredPrompt.userChoice;
+  deferredPrompt = null;
+});
+
+if("serviceWorker" in navigator && location.protocol.startsWith("http")){
+  navigator.serviceWorker.register("./sw.js").catch(()=>{});
+}
+
+render();
+</script>
+</body>
+</html>
